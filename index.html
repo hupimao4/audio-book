@@ -1,92 +1,146 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#ffffff" id="theme-color-meta">
+    <meta name="theme-color" content="#121212">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
-    <title>听书阅读器 Pro</title>
+    <title>听书 Pro Max</title>
     <style>
-        /* ================= 主题变量 ================= */
-        :root { --bg-color: #ffffff; --text-color: #333333; --bar-bg: #f8f9fa; --primary-color: #007bff; --highlight-bg: rgba(255, 193, 7, 0.4); --font-size: 18px; }
-        body[data-theme="dark"] { --bg-color: #1a1a1a; --text-color: #c8c8c8; --bar-bg: #2d2d2d; --highlight-bg: rgba(255, 193, 7, 0.3); }
-        body[data-theme="paper"] { --bg-color: #f4e9d8; --text-color: #5c4b37; --bar-bg: #e6dab7; --highlight-bg: rgba(211, 84, 0, 0.2); }
+        /* ================= 简约奢华主题 ================= */
+        :root {
+            --bg-color: #121212;           /* 深邃黑 */
+            --text-color: #E0E0E0;         /* 柔和灰白 */
+            --bar-bg: rgba(30, 30, 30, 0.85); /* 半透明黑 */
+            --primary-color: #D4AF37;      /* 香槟金 */
+            --highlight-bg: rgba(212, 175, 55, 0.3); /* 金色高亮 */
+            --font-size: 18px;
+            --font-family: 'PingFang SC', 'Helvetica Neue', 'Serif', sans-serif;
+        }
 
-        /* ================= 基础样式 ================= */
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); font-size: var(--font-size); overflow: hidden; transition: background 0.3s; }
-        button { background: none; border: none; color: var(--primary-color); font-size: 16px; cursor: pointer; padding: 8px; }
+        /* 护眼与明亮主题保留，但主打暗黑奢华 */
+        body[data-theme="light"] { --bg-color: #F8F9FA; --text-color: #333; --bar-bg: rgba(255, 255, 255, 0.9); --primary-color: #B8860B; --highlight-bg: rgba(184, 134, 11, 0.2); }
+        body[data-theme="paper"] { --bg-color: #F4E9D8; --text-color: #5C4B37; --bar-bg: rgba(230, 218, 183, 0.9); --primary-color: #A0522D; --highlight-bg: rgba(160, 82, 45, 0.2); }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--text-color); font-size: var(--font-size); overflow: hidden; transition: background 0.4s ease; }
+        button { background: none; border: none; color: var(--primary-color); font-size: 16px; cursor: pointer; padding: 10px; transition: opacity 0.2s; }
+        button:active { opacity: 0.6; }
+        
         .view { display: none; height: 100vh; width: 100vw; flex-direction: column; }
-        .view.active { display: flex; }
+        .view.active { display: flex; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* ================= 书架 ================= */
-        .header { height: 50px; background: var(--bar-bg); display: flex; align-items: center; justify-content: space-between; padding: 0 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 10; }
-        #book-list { flex: 1; overflow-y: auto; padding: 15px; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; align-content: flex-start; }
+        /* ================= 顶部导航 ================= */
+        .header { 
+            height: 56px; background: var(--bar-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 15px; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 10;
+        }
+        .header h3 { font-weight: 500; letter-spacing: 1px; color: var(--primary-color); }
+
+        /* ================= 书架与迷你播放器 ================= */
+        #book-list { flex: 1; overflow-y: auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 20px; align-content: flex-start; padding-bottom: 80px; }
         .book-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-        .book-cover { width: 100px; height: 140px; background: linear-gradient(135deg, #007bff, #8e44ad); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-align: center; padding: 10px; font-size: 14px; }
-        .book-title { margin-top: 8px; font-size: 14px; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .book-cover { 
+            width: 105px; height: 145px; 
+            background: linear-gradient(135deg, #2A2A2A, #1A1A1A); 
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center; 
+            color: var(--primary-color); font-weight: bold; text-align: center; padding: 10px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4); font-size: 15px; letter-spacing: 2px; writing-mode: vertical-rl;
+        }
+        .book-title { margin-top: 10px; font-size: 13px; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; opacity: 0.8; }
+        
         .upload-btn-wrapper { position: relative; overflow: hidden; display: inline-block; }
+        .upload-btn-wrapper button { border: 1px solid var(--primary-color); border-radius: 20px; padding: 6px 15px; font-size: 14px; }
         .upload-btn-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; }
 
-        /* ================= 阅读器与控制栏 ================= */
-        #content-area { flex: 1; overflow-y: auto; padding: 20px; line-height: 1.8; }
-        #content-area p { margin-bottom: 1em; cursor: pointer; padding: 4px; border-radius: 4px; }
-        mark { background-color: var(--highlight-bg); color: inherit; border-radius: 2px; }
-        .active-paragraph { border-left: 4px solid var(--primary-color); padding-left: 10px; }
+        /* 悬浮迷你播放器 (在书架显示) */
+        #mini-player {
+            position: fixed; bottom: 20px; left: 5%; width: 90%; background: var(--bar-bg);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 30px; padding: 10px 20px; display: none; align-items: center; justify-content: space-between;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5); z-index: 50;
+        }
+        #mini-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; color: var(--primary-color); }
 
-        .controls { background: var(--bar-bg); padding: 10px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 10; }
-        .progress-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+        /* ================= 阅读器与控制栏 ================= */
+        #content-area { flex: 1; overflow-y: auto; padding: 25px 20px; line-height: 2; letter-spacing: 0.5px; }
+        #content-area p { margin-bottom: 1.2em; cursor: pointer; padding: 5px; border-radius: 4px; transition: background 0.3s; }
+        mark { background-color: var(--highlight-bg); color: inherit; border-radius: 2px; }
+        .active-paragraph { border-left: 3px solid var(--primary-color); padding-left: 12px; }
+
+        .controls { 
+            background: var(--bar-bg); padding: 15px 20px; display: flex; flex-direction: column; gap: 15px; 
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.05); z-index: 10;
+            padding-bottom: env(safe-area-inset-bottom, 20px); /* 适配全面屏底部 */
+        }
+        
+        /* 定制滑块风格 */
+        input[type="range"] { -webkit-appearance: none; background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--primary-color); cursor: pointer; box-shadow: 0 0 5px rgba(212,175,55,0.5); }
+        
+        .progress-row { display: flex; align-items: center; gap: 12px; font-size: 12px; color: gray; }
         .progress-row input { flex: 1; }
         
-        /* 语音快捷设置区 */
-        .voice-settings-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; background: rgba(128,128,128,0.1); padding: 5px 10px; border-radius: 8px; }
-        .voice-settings-row select { max-width: 100px; font-size: 14px; border: none; background: transparent; color: var(--text-color); outline: none; }
-        .speed-control { display: flex; align-items: center; gap: 5px; }
-        .speed-control input { width: 80px; }
+        .voice-settings-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .voice-settings-row select { 
+            max-width: 120px; font-size: 14px; border: 1px solid rgba(255,255,255,0.1); 
+            background: rgba(0,0,0,0.2); color: var(--primary-color); border-radius: 15px; padding: 4px 8px; outline: none; 
+        }
 
-        .btn-row { display: flex; justify-content: space-around; align-items: center; }
-        .btn-row button { font-size: 24px; padding: 5px 15px; }
+        .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+        .btn-row button { font-size: 26px; padding: 5px; }
+        .play-btn-main { background: var(--primary-color) !important; color: #000 !important; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 15px rgba(212,175,55,0.4); }
 
-        /* ================= 模态框与加载 ================= */
-        .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: none; flex-direction: column; justify-content: flex-end; z-index: 100; }
+        /* ================= 模态框与遮罩 ================= */
+        .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); display: none; flex-direction: column; justify-content: flex-end; z-index: 100; }
         .modal.active { display: flex; }
-        .modal-content { background: var(--bg-color); border-radius: 16px 16px 0 0; padding: 20px; max-height: 70vh; overflow-y: auto; }
-        .modal-item { padding: 12px 0; border-bottom: 1px solid rgba(128,128,128,0.2); cursor: pointer; display: flex; justify-content: space-between; }
+        .modal-content { background: var(--bar-bg); border-radius: 20px 20px 0 0; padding: 25px 20px; max-height: 70vh; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.1); }
+        .modal-item { padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; justify-content: space-between; font-size: 15px; }
         
-        #loading { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); color: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; }
-        
-        /* 音频解锁遮罩 */
+        #loading { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); color: var(--primary-color); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; }
         #audio-unlock { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; text-align: center; padding: 20px; }
-        .unlock-btn { background: var(--primary-color); color: white; padding: 15px 30px; border-radius: 30px; font-size: 18px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,123,255,0.3); }
+        .unlock-btn { background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); padding: 15px 40px; border-radius: 30px; font-size: 18px; margin-top: 30px; letter-spacing: 2px; }
     </style>
 </head>
 <body>
 
+    <audio id="silent-audio" loop src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
+
     <div id="audio-unlock">
-        <h2>🎧 欢迎使用听书阅读器</h2>
-        <p style="margin-top: 10px; color: gray; font-size: 14px;">由于浏览器限制，请点击下方按钮激活语音引擎</p>
-        <button class="unlock-btn" onclick="app.unlockAudio()">点击进入系统</button>
+        <h1 style="color: var(--primary-color); font-weight: normal; letter-spacing: 3px;">听书 PRO MAX</h1>
+        <p style="margin-top: 20px; color: gray; font-size: 14px; letter-spacing: 1px;">沉浸式阅读 · 智能后台发声</p>
+        <button class="unlock-btn" onclick="app.unlockAudio()">点击进入</button>
     </div>
 
-    <div id="loading"><h3>正在处理中，请稍候...</h3></div>
+    <div id="loading"><h3 style="font-weight: normal; letter-spacing: 2px;">处理中...</h3></div>
 
     <div id="bookshelf-view" class="view">
         <div class="header">
-            <h3>📚 书架</h3>
+            <h3>我的书架</h3>
             <div class="upload-btn-wrapper">
-                <button>➕ 上传小说</button>
+                <button>导入小说</button>
                 <input type="file" id="file-input" accept=".txt,.md" />
             </div>
         </div>
         <div id="book-list"></div>
+        
+        <div id="mini-player" onclick="app.openBook(app.currMeta.id)">
+            <span id="mini-title">未在播放</span>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="event.stopPropagation(); player.togglePlay()" id="mini-play-btn" style="padding:0; font-size: 24px;">▶️</button>
+            </div>
+        </div>
     </div>
 
     <div id="reader-view" class="view">
         <div class="header">
-            <button onclick="app.closeBook()">⬅ 返回</button>
-            <h3 id="nav-title" style="font-size: 16px; width:50%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;"></h3>
+            <button onclick="app.closeBook()">⬅ 返回书架</button>
+            <h3 id="nav-title" style="font-size: 15px; width:45%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;"></h3>
             <div>
                 <button onclick="app.addBookmark()">🔖</button>
                 <button onclick="app.openModal('settings-modal')">⚙️</button>
@@ -96,26 +150,26 @@
         <div id="content-area"></div>
         
         <div class="controls">
-            <div class="progress-row">
-                <span id="progress-text">0%</span>
-                <input type="range" id="progress-bar" min="0" max="100" value="0" step="0.1">
-                <button onclick="app.openModal('toc-modal')" style="font-size: 14px;">目录</button>
-            </div>
-            
             <div class="voice-settings-row">
                 <div>
-                    🗣️ <select id="voice-select" onchange="player.setVoice(this.value)"></select>
+                    <span style="color:gray;">音色</span> <select id="voice-select" onchange="player.setVoice(this.value)"></select>
                 </div>
-                <div class="speed-control">
-                    🏃 语速: <input type="range" id="speed-slider" min="0.5" max="3" value="1" step="0.1" oninput="player.setRate(this.value)">
-                    <span id="speed-val" style="display:inline-block; width: 30px;">1x</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="color:gray;">语速</span> <input type="range" id="speed-slider" min="0.5" max="3" value="1" step="0.1" oninput="player.setRate(this.value)" style="width: 80px;">
+                    <span id="speed-val" style="width: 25px; text-align: right; color: var(--primary-color);">1x</span>
                 </div>
             </div>
 
+            <div class="progress-row">
+                <span id="progress-text">0%</span>
+                <input type="range" id="progress-bar" min="0" max="100" value="0" step="0.1">
+                <button onclick="app.openModal('toc-modal')" style="padding:0; font-size:14px;">目录</button>
+            </div>
+            
             <div class="btn-row">
                 <button onclick="player.prevChapter()">⏮</button>
                 <button onclick="player.rewind()">⏪</button>
-                <button id="play-btn" onclick="player.togglePlay()" style="font-size: 36px;">▶️</button>
+                <button id="play-btn" class="play-btn-main" onclick="player.togglePlay()">▶</button>
                 <button onclick="player.forward()">⏩</button>
                 <button onclick="player.nextChapter()">⏭</button>
             </div>
@@ -131,18 +185,18 @@
 
     <div id="settings-modal" class="modal" onclick="if(event.target===this) app.closeModal('settings-modal')">
         <div class="modal-content">
-            <h3 style="margin-bottom:15px;">⚙️ 视觉设置</h3>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-                <span>背景主题</span>
-                <div>
-                    <button onclick="app.setTheme('light')" style="border:1px solid #ccc; padding:2px 8px; border-radius:10px;">默认</button>
-                    <button onclick="app.setTheme('dark')" style="border:1px solid #ccc; padding:2px 8px; border-radius:10px;">暗夜</button>
-                    <button onclick="app.setTheme('paper')" style="border:1px solid #ccc; padding:2px 8px; border-radius:10px;">护眼纸</button>
+            <h3 style="margin-bottom:20px; color:var(--primary-color); font-weight:normal;">外观设置</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; color: gray;">
+                <span>主题风格</span>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="app.setTheme('dark')" style="border:1px solid #D4AF37; padding:4px 12px; border-radius:15px; font-size:14px;">黑金奢华</button>
+                    <button onclick="app.setTheme('paper')" style="border:1px solid gray; color:gray; padding:4px 12px; border-radius:15px; font-size:14px;">羊皮纸</button>
+                    <button onclick="app.setTheme('light')" style="border:1px solid gray; color:gray; padding:4px 12px; border-radius:15px; font-size:14px;">明亮</button>
                 </div>
             </div>
-            <div style="display: flex; justify-content: space-between;">
-                <span>字体大小</span>
-                <input type="range" min="14" max="30" value="18" oninput="app.setFontSize(this.value)">
+            <div style="display: flex; justify-content: space-between; align-items: center; color: gray;">
+                <span>字号大小</span>
+                <input type="range" min="14" max="30" value="18" oninput="app.setFontSize(this.value)" style="width: 60%;">
             </div>
         </div>
     </div>
@@ -150,7 +204,7 @@
     <script>
         const DataManager = {
             booksMeta: JSON.parse(localStorage.getItem('myBooksMeta')) || [],
-            settings: JSON.parse(localStorage.getItem('mySettings')) || { theme: 'light', fontSize: 18, rate: 1, voiceIndex: 0 },
+            settings: JSON.parse(localStorage.getItem('mySettings')) || { theme: 'dark', fontSize: 18, rate: 1, voiceIndex: 0 },
             db: null,
 
             async initDB() {
@@ -173,7 +227,7 @@
                     tx.oncomplete = resolve;
                 });
                 const meta = { id, title, chapters, progress: 0, bookmarks: [], total: paragraphs.length };
-                this.booksMeta.push(meta);
+                this.booksMeta.unshift(meta); // 新书放最前面
                 this.saveMeta();
                 return meta;
             },
@@ -200,58 +254,88 @@
             isPlaying: false,
             voices: [],
             currIndex: 0,
+            silentAudio: document.getElementById('silent-audio'),
 
             initVoices() {
-                // 加载语音包列表
                 const load = () => {
+                    // 过滤出中文声音，优先寻找名称中带有 "Female" 或 "女" 的音色
                     this.voices = this.synth.getVoices().filter(v => v.lang.includes('zh'));
                     const select = document.getElementById('voice-select');
                     select.innerHTML = '';
                     if (this.voices.length === 0) {
-                        select.innerHTML = '<option>未检测到中文语音包</option>';
+                        select.innerHTML = '<option>未检测到音色，请在系统设置中下载</option>';
                     } else {
                         this.voices.forEach((v, i) => {
                             let opt = document.createElement('option');
-                            opt.value = i; opt.innerText = v.name.replace(/Microsoft|Google|Chinese/gi, '').trim() || v.name;
+                            opt.value = i; 
+                            let name = v.name.replace(/Microsoft|Google|Network/gi, '').trim() || v.name;
+                            if(name.includes('xiaoxiao') || name.includes('Female') || name.includes('女')) name += ' (女声推荐)';
+                            opt.innerText = name;
                             select.appendChild(opt);
                         });
-                        // 恢复保存的声音设置
-                        if(this.voices[DataManager.settings.voiceIndex]) {
-                            select.value = DataManager.settings.voiceIndex;
-                        } else {
-                            select.value = 0;
-                            DataManager.settings.voiceIndex = 0;
-                        }
+                        select.value = this.voices[DataManager.settings.voiceIndex] ? DataManager.settings.voiceIndex : 0;
                     }
                 };
                 load();
                 if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = load;
             },
 
-            setRate(val) { 
-                DataManager.settings.rate = parseFloat(val); 
-                document.getElementById('speed-val').innerText = val + 'x';
-                DataManager.saveSettings(); 
-                if(this.isPlaying) this.play(this.currIndex); 
+            setRate(val) { DataManager.settings.rate = parseFloat(val); document.getElementById('speed-val').innerText = val + 'x'; DataManager.saveSettings(); if(this.isPlaying) this.play(this.currIndex); },
+            setVoice(val) { DataManager.settings.voiceIndex = parseInt(val); DataManager.saveSettings(); if(this.isPlaying) this.play(this.currIndex); },
+
+            // 更新 MediaSession (息屏通知栏和控制台)
+            updateMediaSession(text) {
+                if ('mediaSession' in navigator && app.currMeta) {
+                    let chapterName = app.currMeta.chapters.slice().reverse().find(c => c.index <= this.currIndex)?.title || "开始";
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: text.substring(0, 15) + '...', // 锁屏显示当前读的句子
+                        artist: app.currMeta.title + ' - ' + chapterName,
+                        album: '听书 Pro Max'
+                    });
+                    
+                    navigator.mediaSession.setActionHandler('play', () => this.togglePlay());
+                    navigator.mediaSession.setActionHandler('pause', () => this.togglePlay());
+                    navigator.mediaSession.setActionHandler('previoustrack', () => this.prevChapter());
+                    navigator.mediaSession.setActionHandler('nexttrack', () => this.nextChapter());
+                }
             },
-            setVoice(val) { 
-                DataManager.settings.voiceIndex = parseInt(val); 
-                DataManager.saveSettings(); 
-                if(this.isPlaying) this.play(this.currIndex); 
+
+            updateUIButtons(playing) {
+                const icon = playing ? '⏸' : '▶';
+                document.getElementById('play-btn').innerText = icon;
+                document.getElementById('mini-play-btn').innerText = playing ? '⏸️' : '▶️';
+                
+                // 控制悬浮迷你播放器的显示
+                if(app.currMeta && document.getElementById('bookshelf-view').classList.contains('active')) {
+                    document.getElementById('mini-player').style.display = 'flex';
+                    document.getElementById('mini-title').innerText = playing ? `🔊 正在朗读: ${app.currMeta.title}` : `暂停中: ${app.currMeta.title}`;
+                } else {
+                    document.getElementById('mini-player').style.display = 'none';
+                }
             },
 
             togglePlay() {
-                if(this.isPlaying) { this.synth.pause(); this.isPlaying = false; document.getElementById('play-btn').innerText = '▶️'; } 
-                else { 
-                    if(this.synth.paused) this.synth.resume(); else this.play(this.currIndex);
-                    this.isPlaying = true; document.getElementById('play-btn').innerText = '⏸️'; 
+                if(this.isPlaying) { 
+                    this.synth.pause(); 
+                    this.silentAudio.pause(); // 暂停后台静音音频
+                    this.isPlaying = false; 
+                    this.updateUIButtons(false);
+                } else { 
+                    if(this.synth.paused) {
+                        this.synth.resume();
+                    } else {
+                        this.play(this.currIndex);
+                    }
+                    this.silentAudio.play().catch(e => console.log("Audio unlock needed")); // 开启后台静音音频保活
+                    this.isPlaying = true; 
+                    this.updateUIButtons(true);
                 }
             },
 
             play(index) {
                 this.synth.cancel();
                 if(!app.currMeta || index >= app.currMeta.total) {
-                    this.isPlaying = false; document.getElementById('play-btn').innerText = '▶️'; return;
+                    this.isPlaying = false; this.updateUIButtons(false); this.silentAudio.pause(); return;
                 }
                 
                 this.currIndex = index;
@@ -259,6 +343,8 @@
                 
                 const text = app.currText[index];
                 if(!text || !text.trim()) return this.play(index + 1);
+
+                this.updateMediaSession(text); // 更新锁屏控制台内容
 
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.rate = DataManager.settings.rate;
@@ -274,7 +360,8 @@
                 utter.onend = () => { if(pEl) pEl.innerHTML = text; if(this.isPlaying) this.play(this.currIndex + 1); };
                 
                 this.synth.speak(utter);
-                this.isPlaying = true; document.getElementById('play-btn').innerText = '⏸️';
+                this.isPlaying = true; 
+                this.updateUIButtons(true);
             },
 
             rewind() { this.play(Math.max(0, this.currIndex - 5)); },
@@ -294,9 +381,9 @@
             currMeta: null, currText: [], CHUNK: 500, range: {s:0, e:0},
 
             async unlockAudio() {
-                // 播放一段静音来解锁浏览器的音频引擎
                 const utter = new SpeechSynthesisUtterance("");
                 window.speechSynthesis.speak(utter);
+                player.silentAudio.play().then(() => player.silentAudio.pause()); // 初始化静音音频权限
                 
                 document.getElementById('audio-unlock').style.display = 'none';
                 document.getElementById('bookshelf-view').classList.add('active');
@@ -325,11 +412,13 @@
                 const list = document.getElementById('book-list'); list.innerHTML = '';
                 DataManager.booksMeta.forEach(b => {
                     const el = document.createElement('div'); el.className = 'book-item';
-                    el.innerHTML = `<div class="book-cover">${b.title.substring(0,4)}</div><div class="book-title">${b.title}</div>`;
+                    const pct = b.total > 1 ? ((b.progress / (b.total-1)) * 100).toFixed(1) : 0;
+                    el.innerHTML = `<div class="book-cover">${b.title.substring(0,5)}</div><div class="book-title">${b.title}</div><div style="font-size:11px; color:gray; margin-top:3px;">已读 ${pct}%</div>`;
                     el.onclick = () => this.openBook(b.id);
                     el.oncontextmenu = async (e) => { e.preventDefault(); if(confirm(`删除《${b.title}》?`)){ await DataManager.deleteBook(b.id); this.renderBookshelf(); }};
                     list.appendChild(el);
                 });
+                player.updateUIButtons(player.isPlaying); // 刷新迷你播放器状态
             },
 
             handleUpload(e) {
@@ -356,6 +445,15 @@
             },
 
             async openBook(id) {
+                // 如果打开的是正在后台播放的书，直接切换视图即可，不打断朗读
+                if (this.currMeta && this.currMeta.id === id && player.isPlaying) {
+                    document.getElementById('bookshelf-view').classList.remove('active');
+                    document.getElementById('reader-view').classList.add('active');
+                    player.updateUIButtons(player.isPlaying);
+                    this.updateUI(player.currIndex); // 滚动到当前位置
+                    return;
+                }
+
                 document.getElementById('loading').style.display = 'flex';
                 this.currMeta = DataManager.booksMeta.find(b=>b.id===id);
                 this.currText = await DataManager.getBookContent(id);
@@ -370,6 +468,7 @@
                 setTimeout(() => {
                     player.currIndex = this.currMeta.progress;
                     this.updateUI(this.currMeta.progress);
+                    player.updateUIButtons(player.isPlaying);
                     document.getElementById('loading').style.display = 'none';
                 }, 100);
             },
@@ -384,11 +483,10 @@
             },
 
             closeBook() {
-                player.synth.cancel(); player.isPlaying = false; document.getElementById('play-btn').innerText = '▶️';
-                this.currMeta = null; this.currText = [];
+                // 核心改动：返回书架时，不再调用 player.synth.cancel()，让声音继续在后台播放
                 document.getElementById('reader-view').classList.remove('active');
                 document.getElementById('bookshelf-view').classList.add('active');
-                this.renderBookshelf();
+                this.renderBookshelf(); // 刷新进度和展示迷你播放器
             },
 
             updateUI(idx) {
@@ -397,7 +495,12 @@
                 
                 document.querySelectorAll('.active-paragraph').forEach(el=>el.classList.remove('active-paragraph'));
                 const pEl = document.getElementById(`p-${idx}`);
-                if(pEl) { pEl.classList.add('active-paragraph'); pEl.scrollIntoView({behavior:'smooth', block:'center'}); }
+                
+                // 仅当在阅读界面时才平滑滚动，防止后台报错
+                if(pEl && document.getElementById('reader-view').classList.contains('active')) { 
+                    pEl.classList.add('active-paragraph'); 
+                    pEl.scrollIntoView({behavior:'smooth', block:'center'}); 
+                }
                 
                 this.currMeta.progress = idx; DataManager.saveMeta();
                 const pct = this.currMeta.total > 1 ? (idx / (this.currMeta.total-1)) * 100 : 0;
@@ -406,7 +509,7 @@
             },
 
             renderTOC() {
-                const cBox = document.getElementById('chapters-container'); cBox.innerHTML = '<h4>📖 章节</h4>';
+                const cBox = document.getElementById('chapters-container'); cBox.innerHTML = '<h4 style="color:var(--primary-color);">📖 章节</h4>';
                 this.currMeta.chapters.forEach(c => {
                     const d = document.createElement('div'); d.className = 'modal-item'; d.innerText = c.title;
                     d.onclick = () => { this.closeModal('toc-modal'); player.play(c.index); };
@@ -417,7 +520,7 @@
 
             renderBookmarks() {
                 const bBox = document.getElementById('bookmarks-container'); bBox.innerHTML = '';
-                if(this.currMeta.bookmarks.length > 0) bBox.innerHTML = `<h4>🔖 书签</h4>`;
+                if(this.currMeta.bookmarks.length > 0) bBox.innerHTML = `<h4 style="color:var(--primary-color);">🔖 书签</h4>`;
                 this.currMeta.bookmarks.forEach((bm, i) => {
                     const d = document.createElement('div'); d.className = 'modal-item';
                     d.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${bm.text}</span> <span style="color:red;" onclick="event.stopPropagation(); app.removeBookmark(${i})">✖</span>`;
@@ -434,8 +537,6 @@
             openModal(id) { document.getElementById(id).classList.add('active'); },
             closeModal(id) { document.getElementById(id).classList.remove('active'); }
         };
-
-        // 仅暴露 unlockAudio 供点击使用
     </script>
 </body>
 </html>
