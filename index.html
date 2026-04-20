@@ -10,98 +10,53 @@
     <title>听书 Pro Max</title>
     <style>
         /* ================= 简约奢华主题 ================= */
-        :root {
-            --bg-color: #121212;           /* 深邃黑 */
-            --text-color: #E0E0E0;         /* 柔和灰白 */
-            --bar-bg: rgba(30, 30, 30, 0.85); /* 半透明黑 */
-            --primary-color: #D4AF37;      /* 香槟金 */
-            --highlight-bg: rgba(212, 175, 55, 0.3); /* 金色高亮 */
-            --font-size: 18px;
-            --font-family: 'PingFang SC', 'Helvetica Neue', 'Serif', sans-serif;
-        }
-
-        /* 护眼与明亮主题保留，但主打暗黑奢华 */
+        :root { --bg-color: #121212; --text-color: #E0E0E0; --bar-bg: rgba(30, 30, 30, 0.85); --primary-color: #D4AF37; --highlight-bg: rgba(212, 175, 55, 0.3); --font-size: 18px; --font-family: 'PingFang SC', sans-serif; }
         body[data-theme="light"] { --bg-color: #F8F9FA; --text-color: #333; --bar-bg: rgba(255, 255, 255, 0.9); --primary-color: #B8860B; --highlight-bg: rgba(184, 134, 11, 0.2); }
         body[data-theme="paper"] { --bg-color: #F4E9D8; --text-color: #5C4B37; --bar-bg: rgba(230, 218, 183, 0.9); --primary-color: #A0522D; --highlight-bg: rgba(160, 82, 45, 0.2); }
-
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-color); color: var(--text-color); font-size: var(--font-size); overflow: hidden; transition: background 0.4s ease; }
         button { background: none; border: none; color: var(--primary-color); font-size: 16px; cursor: pointer; padding: 10px; transition: opacity 0.2s; }
         button:active { opacity: 0.6; }
-        
         .view { display: none; height: 100vh; width: 100vw; flex-direction: column; }
         .view.active { display: flex; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* ================= 顶部导航 ================= */
-        .header { 
-            height: 56px; background: var(--bar-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            display: flex; align-items: center; justify-content: space-between; padding: 0 15px; 
-            border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 10;
-        }
+        /* ================= 界面元素 ================= */
+        .header { height: 56px; background: var(--bar-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 10; }
         .header h3 { font-weight: 500; letter-spacing: 1px; color: var(--primary-color); }
-
-        /* ================= 书架与迷你播放器 ================= */
         #book-list { flex: 1; overflow-y: auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 20px; align-content: flex-start; padding-bottom: 80px; }
         .book-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-        .book-cover { 
-            width: 105px; height: 145px; 
-            background: linear-gradient(135deg, #2A2A2A, #1A1A1A); 
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 8px; display: flex; align-items: center; justify-content: center; 
-            color: var(--primary-color); font-weight: bold; text-align: center; padding: 10px; 
-            box-shadow: 0 8px 16px rgba(0,0,0,0.4); font-size: 15px; letter-spacing: 2px; writing-mode: vertical-rl;
-        }
+        .book-cover { width: 105px; height: 145px; background: linear-gradient(135deg, #2A2A2A, #1A1A1A); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary-color); font-weight: bold; text-align: center; padding: 10px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); font-size: 15px; letter-spacing: 2px; writing-mode: vertical-rl; }
         .book-title { margin-top: 10px; font-size: 13px; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; opacity: 0.8; }
         
         .upload-btn-wrapper { position: relative; overflow: hidden; display: inline-block; }
         .upload-btn-wrapper button { border: 1px solid var(--primary-color); border-radius: 20px; padding: 6px 15px; font-size: 14px; }
         .upload-btn-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; }
 
-        /* 悬浮迷你播放器 (在书架显示) */
-        #mini-player {
-            position: fixed; bottom: 20px; left: 5%; width: 90%; background: var(--bar-bg);
-            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(212, 175, 55, 0.2);
-            border-radius: 30px; padding: 10px 20px; display: none; align-items: center; justify-content: space-between;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5); z-index: 50;
-        }
+        /* 迷你播放器 */
+        #mini-player { position: fixed; bottom: 20px; left: 5%; width: 90%; background: var(--bar-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 30px; padding: 10px 20px; display: none; align-items: center; justify-content: space-between; box-shadow: 0 10px 20px rgba(0,0,0,0.5); z-index: 50; }
         #mini-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; color: var(--primary-color); }
 
-        /* ================= 阅读器与控制栏 ================= */
         #content-area { flex: 1; overflow-y: auto; padding: 25px 20px; line-height: 2; letter-spacing: 0.5px; }
         #content-area p { margin-bottom: 1.2em; cursor: pointer; padding: 5px; border-radius: 4px; transition: background 0.3s; }
         mark { background-color: var(--highlight-bg); color: inherit; border-radius: 2px; }
         .active-paragraph { border-left: 3px solid var(--primary-color); padding-left: 12px; }
 
-        .controls { 
-            background: var(--bar-bg); padding: 15px 20px; display: flex; flex-direction: column; gap: 15px; 
-            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.05); z-index: 10;
-            padding-bottom: env(safe-area-inset-bottom, 20px); /* 适配全面屏底部 */
-        }
-        
-        /* 定制滑块风格 */
+        .controls { background: var(--bar-bg); padding: 15px 20px; display: flex; flex-direction: column; gap: 15px; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.05); z-index: 10; padding-bottom: env(safe-area-inset-bottom, 20px); }
         input[type="range"] { -webkit-appearance: none; background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; outline: none; }
         input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--primary-color); cursor: pointer; box-shadow: 0 0 5px rgba(212,175,55,0.5); }
-        
         .progress-row { display: flex; align-items: center; gap: 12px; font-size: 12px; color: gray; }
         .progress-row input { flex: 1; }
-        
         .voice-settings-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-        .voice-settings-row select { 
-            max-width: 120px; font-size: 14px; border: 1px solid rgba(255,255,255,0.1); 
-            background: rgba(0,0,0,0.2); color: var(--primary-color); border-radius: 15px; padding: 4px 8px; outline: none; 
-        }
-
+        .voice-settings-row select { max-width: 140px; font-size: 14px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: var(--primary-color); border-radius: 15px; padding: 4px 8px; outline: none; }
         .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
         .btn-row button { font-size: 26px; padding: 5px; }
         .play-btn-main { background: var(--primary-color) !important; color: #000 !important; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 15px rgba(212,175,55,0.4); }
 
-        /* ================= 模态框与遮罩 ================= */
         .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); display: none; flex-direction: column; justify-content: flex-end; z-index: 100; }
         .modal.active { display: flex; }
         .modal-content { background: var(--bar-bg); border-radius: 20px 20px 0 0; padding: 25px 20px; max-height: 70vh; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.1); }
         .modal-item { padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; justify-content: space-between; font-size: 15px; }
-        
         #loading { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); color: var(--primary-color); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; }
         #audio-unlock { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; text-align: center; padding: 20px; }
         .unlock-btn { background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); padding: 15px 40px; border-radius: 30px; font-size: 18px; margin-top: 30px; letter-spacing: 2px; }
@@ -109,11 +64,11 @@
 </head>
 <body>
 
-    <audio id="silent-audio" loop src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
+    <audio id="silent-audio" loop autoplay playsinline src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
 
     <div id="audio-unlock">
         <h1 style="color: var(--primary-color); font-weight: normal; letter-spacing: 3px;">听书 PRO MAX</h1>
-        <p style="margin-top: 20px; color: gray; font-size: 14px; letter-spacing: 1px;">沉浸式阅读 · 智能后台发声</p>
+        <p style="margin-top: 20px; color: gray; font-size: 14px; letter-spacing: 1px;">沉浸式阅读 · 智能后台保活</p>
         <button class="unlock-btn" onclick="app.unlockAudio()">点击进入</button>
     </div>
 
@@ -128,7 +83,6 @@
             </div>
         </div>
         <div id="book-list"></div>
-        
         <div id="mini-player" onclick="app.openBook(app.currMeta.id)">
             <span id="mini-title">未在播放</span>
             <div style="display: flex; gap: 10px;">
@@ -152,7 +106,8 @@
         <div class="controls">
             <div class="voice-settings-row">
                 <div>
-                    <span style="color:gray;">音色</span> <select id="voice-select" onchange="player.setVoice(this.value)"></select>
+                    <span style="color:gray;">音色</span> 
+                    <select id="voice-select" onclick="player.initVoices()" onchange="player.setVoice(this.value)"></select>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="color:gray;">语速</span> <input type="range" id="speed-slider" min="0.5" max="3" value="1" step="0.1" oninput="player.setRate(this.value)" style="width: 80px;">
@@ -176,100 +131,42 @@
         </div>
     </div>
 
-    <div id="toc-modal" class="modal" onclick="if(event.target===this) app.closeModal('toc-modal')">
-        <div class="modal-content">
-            <div id="bookmarks-container" style="margin-bottom: 20px;"></div>
-            <div id="chapters-container"></div>
-        </div>
-    </div>
-
-    <div id="settings-modal" class="modal" onclick="if(event.target===this) app.closeModal('settings-modal')">
-        <div class="modal-content">
-            <h3 style="margin-bottom:20px; color:var(--primary-color); font-weight:normal;">外观设置</h3>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; color: gray;">
-                <span>主题风格</span>
-                <div style="display: flex; gap: 10px;">
-                    <button onclick="app.setTheme('dark')" style="border:1px solid #D4AF37; padding:4px 12px; border-radius:15px; font-size:14px;">黑金奢华</button>
-                    <button onclick="app.setTheme('paper')" style="border:1px solid gray; color:gray; padding:4px 12px; border-radius:15px; font-size:14px;">羊皮纸</button>
-                    <button onclick="app.setTheme('light')" style="border:1px solid gray; color:gray; padding:4px 12px; border-radius:15px; font-size:14px;">明亮</button>
-                </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; color: gray;">
-                <span>字号大小</span>
-                <input type="range" min="14" max="30" value="18" oninput="app.setFontSize(this.value)" style="width: 60%;">
-            </div>
-        </div>
-    </div>
+    <div id="toc-modal" class="modal" onclick="if(event.target===this) app.closeModal('toc-modal')"><div class="modal-content"><div id="bookmarks-container" style="margin-bottom: 20px;"></div><div id="chapters-container"></div></div></div>
+    <div id="settings-modal" class="modal" onclick="if(event.target===this) app.closeModal('settings-modal')"><div class="modal-content"><h3 style="margin-bottom:20px; color:var(--primary-color); font-weight:normal;">外观设置</h3><div style="display: flex; justify-content: space-between; margin-bottom: 20px; color: gray;"><span>主题风格</span><div style="display: flex; gap: 10px;"><button onclick="app.setTheme('dark')" style="border:1px solid #D4AF37; padding:4px 12px; border-radius:15px; font-size:14px;">黑金</button><button onclick="app.setTheme('paper')" style="border:1px solid gray; color:gray; padding:4px 12px; border-radius:15px; font-size:14px;">纸质</button><button onclick="app.setTheme('light')" style="border:1px solid gray; color:gray; padding:4px 12px; border-radius:15px; font-size:14px;">明亮</button></div></div><div style="display: flex; justify-content: space-between; align-items: center; color: gray;"><span>字号大小</span><input type="range" min="14" max="30" value="18" oninput="app.setFontSize(this.value)" style="width: 60%;"></div></div></div>
 
     <script>
         const DataManager = {
             booksMeta: JSON.parse(localStorage.getItem('myBooksMeta')) || [],
             settings: JSON.parse(localStorage.getItem('mySettings')) || { theme: 'dark', fontSize: 18, rate: 1, voiceIndex: 0 },
             db: null,
-
-            async initDB() {
-                return new Promise((resolve) => {
-                    const req = indexedDB.open('AudioBookDB', 1);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if(!db.objectStoreNames.contains('contents')) db.createObjectStore('contents', { keyPath: 'id' });
-                    };
-                    req.onsuccess = (e) => { this.db = e.target.result; resolve(); };
-                });
-            },
+            async initDB() { return new Promise(r => { const req = indexedDB.open('AudioBookDB', 1); req.onupgradeneeded = e => { if(!e.target.result.objectStoreNames.contains('contents')) e.target.result.createObjectStore('contents', { keyPath: 'id' }); }; req.onsuccess = e => { this.db = e.target.result; r(); }; }); },
             saveMeta() { localStorage.setItem('myBooksMeta', JSON.stringify(this.booksMeta)); },
             saveSettings() { localStorage.setItem('mySettings', JSON.stringify(this.settings)); },
-            async addBook(title, paragraphs, chapters) {
-                const id = Date.now().toString();
-                await new Promise((resolve) => {
-                    const tx = this.db.transaction('contents', 'readwrite');
-                    tx.objectStore('contents').put({ id, paragraphs });
-                    tx.oncomplete = resolve;
-                });
-                const meta = { id, title, chapters, progress: 0, bookmarks: [], total: paragraphs.length };
-                this.booksMeta.unshift(meta); // 新书放最前面
-                this.saveMeta();
-                return meta;
-            },
-            async getBookContent(id) {
-                return new Promise((resolve) => {
-                    const tx = this.db.transaction('contents', 'readonly');
-                    const req = tx.objectStore('contents').get(id);
-                    req.onsuccess = () => resolve(req.result ? req.result.paragraphs : []);
-                });
-            },
-            async deleteBook(id) {
-                this.booksMeta = this.booksMeta.filter(b => b.id !== id);
-                this.saveMeta();
-                await new Promise((resolve) => {
-                    const tx = this.db.transaction('contents', 'readwrite');
-                    tx.objectStore('contents').delete(id);
-                    tx.oncomplete = resolve;
-                });
-            }
+            async addBook(title, paragraphs, chapters) { const id = Date.now().toString(); await new Promise(r => { const tx = this.db.transaction('contents', 'readwrite'); tx.objectStore('contents').put({ id, paragraphs }); tx.oncomplete = r; }); const meta = { id, title, chapters, progress: 0, bookmarks: [], total: paragraphs.length }; this.booksMeta.unshift(meta); this.saveMeta(); return meta; },
+            async getBookContent(id) { return new Promise(r => { const tx = this.db.transaction('contents', 'readonly'); r(tx.objectStore('contents').get(id).onsuccess = e => e.target.result ? e.target.result.paragraphs : []); }); },
+            async deleteBook(id) { this.booksMeta = this.booksMeta.filter(b => b.id !== id); this.saveMeta(); await new Promise(r => { const tx = this.db.transaction('contents', 'readwrite'); tx.objectStore('contents').delete(id); tx.oncomplete = r; }); }
         };
 
         const player = {
-            synth: window.speechSynthesis,
-            isPlaying: false,
-            voices: [],
-            currIndex: 0,
+            synth: window.speechSynthesis, isPlaying: false, voices: [], currIndex: 0,
             silentAudio: document.getElementById('silent-audio'),
+            keepAliveInterval: null,
 
+            // 加入了轮询重试机制
             initVoices() {
+                let retryCount = 0;
                 const load = () => {
-                    // 过滤出中文声音，优先寻找名称中带有 "Female" 或 "女" 的音色
                     this.voices = this.synth.getVoices().filter(v => v.lang.includes('zh'));
                     const select = document.getElementById('voice-select');
                     select.innerHTML = '';
+                    
                     if (this.voices.length === 0) {
-                        select.innerHTML = '<option>未检测到音色，请在系统设置中下载</option>';
+                        if(retryCount < 5) { retryCount++; setTimeout(load, 500); return; }
+                        select.innerHTML = '<option value="0">默认系统声音(若需修改请去手机设置)</option>';
                     } else {
                         this.voices.forEach((v, i) => {
-                            let opt = document.createElement('option');
-                            opt.value = i; 
+                            let opt = document.createElement('option'); opt.value = i;
                             let name = v.name.replace(/Microsoft|Google|Network/gi, '').trim() || v.name;
-                            if(name.includes('xiaoxiao') || name.includes('Female') || name.includes('女')) name += ' (女声推荐)';
                             opt.innerText = name;
                             select.appendChild(opt);
                         });
@@ -283,16 +180,9 @@
             setRate(val) { DataManager.settings.rate = parseFloat(val); document.getElementById('speed-val').innerText = val + 'x'; DataManager.saveSettings(); if(this.isPlaying) this.play(this.currIndex); },
             setVoice(val) { DataManager.settings.voiceIndex = parseInt(val); DataManager.saveSettings(); if(this.isPlaying) this.play(this.currIndex); },
 
-            // 更新 MediaSession (息屏通知栏和控制台)
             updateMediaSession(text) {
                 if ('mediaSession' in navigator && app.currMeta) {
-                    let chapterName = app.currMeta.chapters.slice().reverse().find(c => c.index <= this.currIndex)?.title || "开始";
-                    navigator.mediaSession.metadata = new MediaMetadata({
-                        title: text.substring(0, 15) + '...', // 锁屏显示当前读的句子
-                        artist: app.currMeta.title + ' - ' + chapterName,
-                        album: '听书 Pro Max'
-                    });
-                    
+                    navigator.mediaSession.metadata = new MediaMetadata({ title: text.substring(0, 15) + '...', artist: app.currMeta.title, album: '听书 Pro Max' });
                     navigator.mediaSession.setActionHandler('play', () => this.togglePlay());
                     navigator.mediaSession.setActionHandler('pause', () => this.togglePlay());
                     navigator.mediaSession.setActionHandler('previoustrack', () => this.prevChapter());
@@ -301,241 +191,85 @@
             },
 
             updateUIButtons(playing) {
-                const icon = playing ? '⏸' : '▶';
-                document.getElementById('play-btn').innerText = icon;
+                document.getElementById('play-btn').innerText = playing ? '⏸' : '▶';
                 document.getElementById('mini-play-btn').innerText = playing ? '⏸️' : '▶️';
-                
-                // 控制悬浮迷你播放器的显示
                 if(app.currMeta && document.getElementById('bookshelf-view').classList.contains('active')) {
                     document.getElementById('mini-player').style.display = 'flex';
-                    document.getElementById('mini-title').innerText = playing ? `🔊 正在朗读: ${app.currMeta.title}` : `暂停中: ${app.currMeta.title}`;
-                } else {
-                    document.getElementById('mini-player').style.display = 'none';
+                    document.getElementById('mini-title').innerText = playing ? `🔊 朗读: ${app.currMeta.title}` : `暂停: ${app.currMeta.title}`;
+                } else document.getElementById('mini-player').style.display = 'none';
+            },
+
+            // 双重暴力保活机制：强制不断调用静音音频
+            ensureWakeLock() {
+                if (this.silentAudio.paused) {
+                    this.silentAudio.play().catch(() => {});
+                }
+                // 试图保持常亮 (部分系统有效)
+                if ('wakeLock' in navigator && this.isPlaying) {
+                    navigator.wakeLock.request('screen').catch(()=>{});
                 }
             },
 
             togglePlay() {
                 if(this.isPlaying) { 
-                    this.synth.pause(); 
-                    this.silentAudio.pause(); // 暂停后台静音音频
-                    this.isPlaying = false; 
-                    this.updateUIButtons(false);
+                    this.synth.pause(); this.isPlaying = false; this.updateUIButtons(false);
+                    clearInterval(this.keepAliveInterval);
                 } else { 
-                    if(this.synth.paused) {
-                        this.synth.resume();
-                    } else {
-                        this.play(this.currIndex);
-                    }
-                    this.silentAudio.play().catch(e => console.log("Audio unlock needed")); // 开启后台静音音频保活
-                    this.isPlaying = true; 
-                    this.updateUIButtons(true);
+                    if(this.synth.paused) this.synth.resume(); else this.play(this.currIndex);
+                    this.isPlaying = true; this.updateUIButtons(true);
+                    this.ensureWakeLock();
+                    this.keepAliveInterval = setInterval(() => this.ensureWakeLock(), 2000); // 每2秒强制保活一次
                 }
             },
 
             play(index) {
                 this.synth.cancel();
-                if(!app.currMeta || index >= app.currMeta.total) {
-                    this.isPlaying = false; this.updateUIButtons(false); this.silentAudio.pause(); return;
-                }
-                
-                this.currIndex = index;
-                app.updateUI(index);
-                
+                if(!app.currMeta || index >= app.currMeta.total) { this.isPlaying = false; this.updateUIButtons(false); return; }
+                this.currIndex = index; app.updateUI(index);
                 const text = app.currText[index];
                 if(!text || !text.trim()) return this.play(index + 1);
 
-                this.updateMediaSession(text); // 更新锁屏控制台内容
-
+                this.updateMediaSession(text);
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.rate = DataManager.settings.rate;
                 if(this.voices[DataManager.settings.voiceIndex]) utter.voice = this.voices[DataManager.settings.voiceIndex];
 
                 const pEl = document.getElementById(`p-${index}`);
-                utter.onboundary = (e) => {
-                    if((e.name==='word'||e.name==='sentence') && pEl) {
-                        const len = e.charLength || 1;
-                        pEl.innerHTML = text.slice(0, e.charIndex) + `<mark>${text.slice(e.charIndex, e.charIndex+len)}</mark>` + text.slice(e.charIndex+len);
-                    }
-                };
+                utter.onboundary = e => { if((e.name==='word'||e.name==='sentence') && pEl) pEl.innerHTML = text.slice(0, e.charIndex) + `<mark>${text.slice(e.charIndex, e.charIndex+(e.charLength||1))}</mark>` + text.slice(e.charIndex+(e.charLength||1)); };
                 utter.onend = () => { if(pEl) pEl.innerHTML = text; if(this.isPlaying) this.play(this.currIndex + 1); };
-                
                 this.synth.speak(utter);
-                this.isPlaying = true; 
-                this.updateUIButtons(true);
+                this.isPlaying = true; this.updateUIButtons(true);
             },
-
             rewind() { this.play(Math.max(0, this.currIndex - 5)); },
             forward() { this.play(Math.min(app.currMeta.total - 1, this.currIndex + 5)); },
-            prevChapter() {
-                const ch = app.currMeta.chapters.slice().reverse().find(c => c.index <= this.currIndex);
-                const prev = app.currMeta.chapters[app.currMeta.chapters.indexOf(ch) - 1];
-                this.play(prev ? prev.index : 0);
-            },
-            nextChapter() {
-                const next = app.currMeta.chapters.find(c => c.index > this.currIndex);
-                if(next) this.play(next.index);
-            }
+            prevChapter() { const ch = app.currMeta.chapters.slice().reverse().find(c => c.index <= this.currIndex); this.play(ch ? app.currMeta.chapters[app.currMeta.chapters.indexOf(ch) - 1]?.index || 0 : 0); },
+            nextChapter() { const next = app.currMeta.chapters.find(c => c.index > this.currIndex); if(next) this.play(next.index); }
         };
 
         const app = {
             currMeta: null, currText: [], CHUNK: 500, range: {s:0, e:0},
-
             async unlockAudio() {
-                const utter = new SpeechSynthesisUtterance("");
-                window.speechSynthesis.speak(utter);
-                player.silentAudio.play().then(() => player.silentAudio.pause()); // 初始化静音音频权限
-                
-                document.getElementById('audio-unlock').style.display = 'none';
-                document.getElementById('bookshelf-view').classList.add('active');
-                
-                await DataManager.initDB();
-                player.initVoices();
-                this.applySettings();
-                this.renderBookshelf();
-
-                document.getElementById('file-input').addEventListener('change', (e) => this.handleUpload(e));
-                document.getElementById('progress-bar').addEventListener('change', (e) => {
-                    if(this.currMeta) player.play(Math.floor((e.target.value/100) * (this.currMeta.total-1)));
-                });
+                const utter = new SpeechSynthesisUtterance(""); window.speechSynthesis.speak(utter);
+                player.silentAudio.play().catch(()=>{}); // 强制初始化音频权限
+                document.getElementById('audio-unlock').style.display = 'none'; document.getElementById('bookshelf-view').classList.add('active');
+                await DataManager.initDB(); player.initVoices(); this.applySettings(); this.renderBookshelf();
+                document.getElementById('file-input').addEventListener('change', e => this.handleUpload(e));
+                document.getElementById('progress-bar').addEventListener('change', e => { if(this.currMeta) player.play(Math.floor((e.target.value/100) * (this.currMeta.total-1))); });
             },
-
-            applySettings() {
-                document.body.setAttribute('data-theme', DataManager.settings.theme);
-                document.documentElement.style.setProperty('--font-size', DataManager.settings.fontSize + 'px');
-                document.getElementById('speed-slider').value = DataManager.settings.rate;
-                document.getElementById('speed-val').innerText = DataManager.settings.rate + 'x';
-            },
+            applySettings() { document.body.setAttribute('data-theme', DataManager.settings.theme); document.documentElement.style.setProperty('--font-size', DataManager.settings.fontSize + 'px'); document.getElementById('speed-slider').value = DataManager.settings.rate; document.getElementById('speed-val').innerText = DataManager.settings.rate + 'x'; },
             setTheme(t) { DataManager.settings.theme = t; DataManager.saveSettings(); this.applySettings(); },
             setFontSize(s) { DataManager.settings.fontSize = s; DataManager.saveSettings(); this.applySettings(); },
-
-            renderBookshelf() {
-                const list = document.getElementById('book-list'); list.innerHTML = '';
-                DataManager.booksMeta.forEach(b => {
-                    const el = document.createElement('div'); el.className = 'book-item';
-                    const pct = b.total > 1 ? ((b.progress / (b.total-1)) * 100).toFixed(1) : 0;
-                    el.innerHTML = `<div class="book-cover">${b.title.substring(0,5)}</div><div class="book-title">${b.title}</div><div style="font-size:11px; color:gray; margin-top:3px;">已读 ${pct}%</div>`;
-                    el.onclick = () => this.openBook(b.id);
-                    el.oncontextmenu = async (e) => { e.preventDefault(); if(confirm(`删除《${b.title}》?`)){ await DataManager.deleteBook(b.id); this.renderBookshelf(); }};
-                    list.appendChild(el);
-                });
-                player.updateUIButtons(player.isPlaying); // 刷新迷你播放器状态
-            },
-
-            handleUpload(e) {
-                const file = e.target.files[0]; if(!file) return;
-                if(file.size > 30*1024*1024) { alert("文件过大！最大支持30MB"); return; }
-                
-                document.getElementById('loading').style.display = 'flex';
-                setTimeout(() => {
-                    const reader = new FileReader();
-                    reader.onload = async (ev) => {
-                        const paras = ev.target.result.split(/\n+/).map(p=>p.trim());
-                        const chaps = [];
-                        paras.forEach((p,i) => { if(/(第[零一二三四五六七八九十百千万\d]+[章节回][^\n]{0,30})/g.test(p)) chaps.push({title:p, index:i}); });
-                        if(!chaps.length || chaps[0].index!==0) chaps.unshift({title:"开始", index:0});
-                        
-                        const meta = await DataManager.addBook(file.name.replace(/\.[^/.]+$/,""), paras, chaps);
-                        this.renderBookshelf();
-                        await this.openBook(meta.id);
-                        document.getElementById('loading').style.display = 'none';
-                        e.target.value = '';
-                    };
-                    reader.readAsText(file);
-                }, 100);
-            },
-
-            async openBook(id) {
-                // 如果打开的是正在后台播放的书，直接切换视图即可，不打断朗读
-                if (this.currMeta && this.currMeta.id === id && player.isPlaying) {
-                    document.getElementById('bookshelf-view').classList.remove('active');
-                    document.getElementById('reader-view').classList.add('active');
-                    player.updateUIButtons(player.isPlaying);
-                    this.updateUI(player.currIndex); // 滚动到当前位置
-                    return;
-                }
-
-                document.getElementById('loading').style.display = 'flex';
-                this.currMeta = DataManager.booksMeta.find(b=>b.id===id);
-                this.currText = await DataManager.getBookContent(id);
-                
-                document.getElementById('nav-title').innerText = this.currMeta.title;
-                document.getElementById('bookshelf-view').classList.remove('active');
-                document.getElementById('reader-view').classList.add('active');
-                
-                this.renderTOC();
-                this.renderChunk(this.currMeta.progress);
-                
-                setTimeout(() => {
-                    player.currIndex = this.currMeta.progress;
-                    this.updateUI(this.currMeta.progress);
-                    player.updateUIButtons(player.isPlaying);
-                    document.getElementById('loading').style.display = 'none';
-                }, 100);
-            },
-
-            renderChunk(idx) {
-                const s = Math.floor(idx/this.CHUNK)*this.CHUNK;
-                const e = Math.min(s+this.CHUNK, this.currMeta.total);
-                this.range = {s, e};
-                let html = '';
-                for(let i=s; i<e; i++) html += `<p id="p-${i}" onclick="player.play(${i})">${this.currText[i]||'<br>'}</p>`;
-                document.getElementById('content-area').innerHTML = html;
-            },
-
-            closeBook() {
-                // 核心改动：返回书架时，不再调用 player.synth.cancel()，让声音继续在后台播放
-                document.getElementById('reader-view').classList.remove('active');
-                document.getElementById('bookshelf-view').classList.add('active');
-                this.renderBookshelf(); // 刷新进度和展示迷你播放器
-            },
-
-            updateUI(idx) {
-                if(!this.currMeta) return;
-                if(idx < this.range.s || idx >= this.range.e) this.renderChunk(idx);
-                
-                document.querySelectorAll('.active-paragraph').forEach(el=>el.classList.remove('active-paragraph'));
-                const pEl = document.getElementById(`p-${idx}`);
-                
-                // 仅当在阅读界面时才平滑滚动，防止后台报错
-                if(pEl && document.getElementById('reader-view').classList.contains('active')) { 
-                    pEl.classList.add('active-paragraph'); 
-                    pEl.scrollIntoView({behavior:'smooth', block:'center'}); 
-                }
-                
-                this.currMeta.progress = idx; DataManager.saveMeta();
-                const pct = this.currMeta.total > 1 ? (idx / (this.currMeta.total-1)) * 100 : 0;
-                document.getElementById('progress-bar').value = pct;
-                document.getElementById('progress-text').innerText = pct.toFixed(1) + '%';
-            },
-
-            renderTOC() {
-                const cBox = document.getElementById('chapters-container'); cBox.innerHTML = '<h4 style="color:var(--primary-color);">📖 章节</h4>';
-                this.currMeta.chapters.forEach(c => {
-                    const d = document.createElement('div'); d.className = 'modal-item'; d.innerText = c.title;
-                    d.onclick = () => { this.closeModal('toc-modal'); player.play(c.index); };
-                    cBox.appendChild(d);
-                });
-                this.renderBookmarks();
-            },
-
-            renderBookmarks() {
-                const bBox = document.getElementById('bookmarks-container'); bBox.innerHTML = '';
-                if(this.currMeta.bookmarks.length > 0) bBox.innerHTML = `<h4 style="color:var(--primary-color);">🔖 书签</h4>`;
-                this.currMeta.bookmarks.forEach((bm, i) => {
-                    const d = document.createElement('div'); d.className = 'modal-item';
-                    d.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${bm.text}</span> <span style="color:red;" onclick="event.stopPropagation(); app.removeBookmark(${i})">✖</span>`;
-                    d.onclick = () => { this.closeModal('toc-modal'); player.play(bm.index); };
-                    bBox.appendChild(d);
-                });
-            },
-            addBookmark() {
-                if(!this.currMeta) return;
-                this.currMeta.bookmarks.push({index: player.currIndex, text: this.currText[player.currIndex].substring(0,15)+'...'});
-                DataManager.saveMeta(); this.renderBookmarks(); alert('添加书签成功！');
-            },
+            renderBookshelf() { const list = document.getElementById('book-list'); list.innerHTML = ''; DataManager.booksMeta.forEach(b => { const el = document.createElement('div'); el.className = 'book-item'; el.innerHTML = `<div class="book-cover">${b.title.substring(0,5)}</div><div class="book-title">${b.title}</div><div style="font-size:11px; color:gray; margin-top:3px;">已读 ${b.total > 1 ? ((b.progress / (b.total-1)) * 100).toFixed(1) : 0}%</div>`; el.onclick = () => this.openBook(b.id); el.oncontextmenu = async e => { e.preventDefault(); if(confirm(`删除《${b.title}》?`)){ await DataManager.deleteBook(b.id); this.renderBookshelf(); }}; list.appendChild(el); }); player.updateUIButtons(player.isPlaying); },
+            handleUpload(e) { const file = e.target.files[0]; if(!file) return; if(file.size > 30*1024*1024) return alert("最大支持30MB"); document.getElementById('loading').style.display = 'flex'; setTimeout(() => { const reader = new FileReader(); reader.onload = async ev => { const paras = ev.target.result.split(/\n+/).map(p=>p.trim()); const chaps = []; paras.forEach((p,i) => { if(/(第[零一二三四五六七八九十百千万\d]+[章节回][^\n]{0,30})/g.test(p)) chaps.push({title:p, index:i}); }); if(!chaps.length || chaps[0].index!==0) chaps.unshift({title:"开始", index:0}); const meta = await DataManager.addBook(file.name.replace(/\.[^/.]+$/,""), paras, chaps); this.renderBookshelf(); await this.openBook(meta.id); document.getElementById('loading').style.display = 'none'; e.target.value = ''; }; reader.readAsText(file); }, 100); },
+            async openBook(id) { if (this.currMeta && this.currMeta.id === id && player.isPlaying) { document.getElementById('bookshelf-view').classList.remove('active'); document.getElementById('reader-view').classList.add('active'); player.updateUIButtons(player.isPlaying); this.updateUI(player.currIndex); return; } document.getElementById('loading').style.display = 'flex'; this.currMeta = DataManager.booksMeta.find(b=>b.id===id); this.currText = await DataManager.getBookContent(id); document.getElementById('nav-title').innerText = this.currMeta.title; document.getElementById('bookshelf-view').classList.remove('active'); document.getElementById('reader-view').classList.add('active'); this.renderTOC(); this.renderChunk(this.currMeta.progress); setTimeout(() => { player.currIndex = this.currMeta.progress; this.updateUI(this.currMeta.progress); player.updateUIButtons(player.isPlaying); document.getElementById('loading').style.display = 'none'; }, 100); },
+            renderChunk(idx) { const s = Math.floor(idx/this.CHUNK)*this.CHUNK; const e = Math.min(s+this.CHUNK, this.currMeta.total); this.range = {s, e}; document.getElementById('content-area').innerHTML = Array.from({length: e-s}, (_, i) => `<p id="p-${s+i}" onclick="player.play(${s+i})">${this.currText[s+i]||'<br>'}</p>`).join(''); },
+            closeBook() { document.getElementById('reader-view').classList.remove('active'); document.getElementById('bookshelf-view').classList.add('active'); this.renderBookshelf(); },
+            updateUI(idx) { if(!this.currMeta) return; if(idx < this.range.s || idx >= this.range.e) this.renderChunk(idx); document.querySelectorAll('.active-paragraph').forEach(el=>el.classList.remove('active-paragraph')); const pEl = document.getElementById(`p-${idx}`); if(pEl && document.getElementById('reader-view').classList.contains('active')) { pEl.classList.add('active-paragraph'); pEl.scrollIntoView({behavior:'smooth', block:'center'}); } this.currMeta.progress = idx; DataManager.saveMeta(); const pct = this.currMeta.total > 1 ? (idx / (this.currMeta.total-1)) * 100 : 0; document.getElementById('progress-bar').value = pct; document.getElementById('progress-text').innerText = pct.toFixed(1) + '%'; },
+            renderTOC() { const cBox = document.getElementById('chapters-container'); cBox.innerHTML = '<h4 style="color:var(--primary-color);">📖 章节</h4>'; this.currMeta.chapters.forEach(c => { const d = document.createElement('div'); d.className = 'modal-item'; d.innerText = c.title; d.onclick = () => { this.closeModal('toc-modal'); player.play(c.index); }; cBox.appendChild(d); }); this.renderBookmarks(); },
+            renderBookmarks() { const bBox = document.getElementById('bookmarks-container'); bBox.innerHTML = this.currMeta.bookmarks.length ? `<h4 style="color:var(--primary-color);">🔖 书签</h4>` : ''; this.currMeta.bookmarks.forEach((bm, i) => { const d = document.createElement('div'); d.className = 'modal-item'; d.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${bm.text}</span> <span style="color:red;" onclick="event.stopPropagation(); app.removeBookmark(${i})">✖</span>`; d.onclick = () => { this.closeModal('toc-modal'); player.play(bm.index); }; bBox.appendChild(d); }); },
+            addBookmark() { if(!this.currMeta) return; this.currMeta.bookmarks.push({index: player.currIndex, text: this.currText[player.currIndex].substring(0,15)+'...'}); DataManager.saveMeta(); this.renderBookmarks(); alert('添加成功！'); },
             removeBookmark(i) { this.currMeta.bookmarks.splice(i,1); DataManager.saveMeta(); this.renderBookmarks(); },
-            openModal(id) { document.getElementById(id).classList.add('active'); },
-            closeModal(id) { document.getElementById(id).classList.remove('active'); }
+            openModal(id) { document.getElementById(id).classList.add('active'); }, closeModal(id) { document.getElementById(id).classList.remove('active'); }
         };
     </script>
 </body>
