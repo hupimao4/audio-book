@@ -1,0 +1,62 @@
+{
+  "webviewUrl": "https://hupimao4.github.io/audio-book/",
+  "appName": "HPM听书",
+  "appId": "com.hpm.audiobook",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "orientation": "portrait",
+  "statusBar": {
+    "style": "dark",
+    "color": "#F5F0E6",
+    "overlay": false
+  },
+  "android": {
+    "minVersion": 7,
+    "targetSdkVersion": 34,
+    "compileSdkVersion": 34,
+    "enableSpeechRecognition": false,
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.READ_MEDIA_IMAGES",
+      "android.permission.READ_MEDIA_VIDEO",
+      "android.permission.READ_MEDIA_AUDIO"
+    ],
+    "features": {
+      "tts": true
+    }
+  },
+  "webview": {
+    "javascriptEnabled": true,
+    "domStorageEnabled": true,
+    "databaseEnabled": true,
+    "fileAccess": true,
+    "allowFileAccessFromFileURLs": true,
+    "mediaPlaybackRequiresUserGesture": false,
+    "mixedContentMode": "always",
+    "cacheMode": "default",
+    "userAgent": "HPMAudioBook/1.0 Android"
+  },
+  "fileUpload": {
+    "enabled": true,
+    "maxSize": 52428800,
+    "allowedTypes": ["text/plain", "*/*"]
+  },
+  "navigationTitles": {
+    "enabled": false
+  },
+  "pullToRefresh": {
+    "enabled": false
+  },
+  "noInternet": {
+    "enabled": true,
+    "title": "无网络连接",
+    "body": "本应用支持离线使用，请检查本地数据。"
+  },
+  "deepLinks": [],
+  "scripts": {
+    "beforeWebview": "",
+    "afterWebview": ""
+  }
+}
